@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #60a5fa;
+  --color-bg-dark: #0f1b2d;
+  --color-surface-dark: #1a2740;
+  --color-surface-darker: #142035;
+  --color-bubble-ai: #1e3050;
+  --color-bubble-user: #60a5fa;
+  --font-family-display: "Lexend", sans-serif;
+}
+
+html {
+  min-height: calc(100% + env(safe-area-inset-top));
+}
+
+html, body, #app {
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+
+html.pwa-standalone {
+  --pwa-bottom-nudge: -36px;
+}
+
+body {
+  font-family: var(--font-family-display);
+  background-color: var(--color-bg-dark);
+  color: #e2e8f0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.material-symbols-outlined.filled {
+  font-variation-settings: 'FILL' 1;
+}
+
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+
+.bottom-nav-offset { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+html.pwa-standalone .bottom-nav-offset {
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px) + var(--pwa-bottom-nudge));
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] { -moz-appearance: textfield; }
+
+.nav-island {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.03) 50%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 2px 8px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.nav-tab { position: relative; }
+.nav-tab-active {
+  background: rgba(96, 165, 250, 0.08);
+  box-shadow: 0 0 16px rgba(96, 165, 250, 0.08);
+}
+
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.animate-slide-up { animation: slide-up 0.3s ease-out; }

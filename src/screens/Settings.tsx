@@ -220,7 +220,7 @@ export function Settings({ profile, onUpdateProfile }: SettingsProps) {
         </div>
 
         <div class="text-center pt-4 pb-8">
-          <p class="text-slate-600 text-xs">Nutrition Tracker v1.0.0</p>
+          <p class="text-slate-600 text-xs">Plate Patrol v1.0.0</p>
           <p class="text-slate-700 text-xs mt-1">Your data stays on your device</p>
         </div>
       </div>

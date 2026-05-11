@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>Nutrition AI Chat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-secondary-fixed-variant": "#34495e",
+                "outline": "#6c7b6d",
+                "surface-container": "#eceeef",
+                "on-primary-fixed": "#00210c",
+                "primary-fixed-dim": "#4ae183",
+                "surface-variant": "#e1e3e4",
+                "secondary-fixed-dim": "#b3c9e2",
+                "surface-bright": "#f8fafb",
+                "surface-container-highest": "#e1e3e4",
+                "surface-container-high": "#e6e8e9",
+                "on-tertiary": "#ffffff",
+                "surface-tint": "#006d37",
+                "tertiary-fixed-dim": "#bacac3",
+                "tertiary-container": "#a7b6af",
+                "primary-fixed": "#6bfe9c",
+                "surface": "#f8fafb",
+                "surface-dim": "#d8dadb",
+                "on-secondary-container": "#50657b",
+                "on-secondary-fixed": "#051d30",
+                "surface-container-low": "#f2f4f5",
+                "outline-variant": "#bbcbbb",
+                "error": "#ba1a1a",
+                "primary-container": "#2ecc71",
+                "on-surface": "#191c1d",
+                "secondary": "#4b6076",
+                "on-surface-variant": "#3d4a3e",
+                "on-primary": "#ffffff",
+                "inverse-on-surface": "#eff1f2",
+                "secondary-fixed": "#cfe5ff",
+                "secondary-container": "#cce2fc",
+                "on-primary-fixed-variant": "#005228",
+                "on-secondary": "#ffffff",
+                "inverse-primary": "#4ae183",
+                "background": "#f8fafb",
+                "on-error": "#ffffff",
+                "on-tertiary-fixed-variant": "#3c4a44",
+                "primary": "#006d37",
+                "on-primary-container": "#005027",
+                "surface-container-lowest": "#ffffff",
+                "inverse-surface": "#2e3132",
+                "on-background": "#191c1d",
+                "tertiary-fixed": "#d6e6de",
+                "tertiary": "#53625c",
+                "on-tertiary-container": "#3a4842",
+                "error-container": "#ffdad6",
+                "on-tertiary-fixed": "#111e1a",
+                "on-error-container": "#93000a"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "gutter": "1.5rem",
+                "stack-sm": "0.5rem",
+                "stack-lg": "2rem",
+                "margin-mobile": "1rem",
+                "stack-md": "1rem",
+                "margin-desktop": "2.5rem",
+                "container-max": "1200px"
+            },
+            "fontFamily": {
+                "body-lg": ["Inter"],
+                "label-sm": ["Inter"],
+                "body-md": ["Inter"],
+                "headline-md": ["Manrope"],
+                "headline-lg": ["Manrope"],
+                "label-md": ["Inter"],
+                "headline-xl": ["Manrope"],
+                "body-sm": ["Inter"],
+                "headline-lg-mobile": ["Manrope"]
+            },
+            "fontSize": {
+                "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                "label-sm": ["12px", {"lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                "label-md": ["14px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                "headline-xl": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #f8fafb;
+            color: #191c1d;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .chat-container {
+            height: calc(100vh - 64px - 80px - 84px);
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+        .custom-shadow-lg {
+            box-shadow: 0 4px 12px rgba(52, 73, 94, 0.08);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface-dim/80 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-gutter h-16 w-full max-w-container-max mx-auto">
+<div class="flex items-center gap-3 active:scale-95 transition-transform">
+<div class="w-10 h-10 rounded-full overflow-hidden border border-outline-variant bg-surface-container">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="A professional close-up portrait of a young man with a friendly expression, set against a clean, minimalist studio background with soft directional lighting. The lighting is bright and high-key, aligning with a modern light-mode interface. The color palette is composed of soft neutrals and cool tones, maintaining a professional and tech-forward wellness aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9lSGyuFjg4elWsPzEyaFRsQ2eqprvfCUxxm2zIsPWYIBnQLr-X3lRDcY4VNSUkyTLh2CyhQMM1I_OS46IyLpIjfllK_5dXN2-CB0p2G28PVQtpzZodvypKy6XnyKiRu8yuAkC4BG07ECoN_onufOqlDdHvu8tmGtIJpugeJO8qjieaKKA_XdiVIPOyHTv8FFASUg_xxVrbFQ-4_bqOxrjbYeeJmtMs38KaQ92CgECgASbjl5gjOVYn8D89xe8ONJovF5mbHXrnHDW"/>
+</div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">Mint &amp; Slate</h1>
+</div>
+<button class="text-on-surface-variant hover:opacity-80 transition-opacity active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-20 pb-40 px-gutter max-w-2xl mx-auto min-h-screen">
+<!-- Date Marker -->
+<div class="flex justify-center mb-stack-lg">
+<span class="bg-surface-container-high px-4 py-1 rounded-full text-label-sm font-label-sm text-secondary">
+                Today
+            </span>
+</div>
+<!-- Chat Flow -->
+<div class="flex flex-col gap-6">
+<!-- AI Message -->
+<div class="flex items-start gap-3 max-w-[85%] self-start">
+<div class="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-white text-[18px]" data-icon="smart_toy">smart_toy</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="bg-surface-container-highest px-4 py-3 rounded-tr-xl rounded-br-xl rounded-bl-xl shadow-sm">
+<p class="font-body-md text-body-md text-on-secondary-container">
+                            Good morning! I'm your Nutrition Assistant. How can I help you reach your goals today?
+                        </p>
+</div>
+<span class="text-[10px] font-label-sm text-secondary ml-1">08:42 AM</span>
+</div>
+</div>
+<!-- User Message -->
+<div class="flex flex-col gap-1 items-end max-w-[85%] self-end">
+<div class="bg-primary-container px-4 py-3 rounded-tl-xl rounded-bl-xl rounded-br-xl shadow-sm">
+<p class="font-body-md text-body-md text-on-primary-container">
+                        How many calories in a medium apple?
+                    </p>
+</div>
+<span class="text-[10px] font-label-sm text-secondary mr-1 text-right">08:45 AM</span>
+</div>
+<!-- AI Message -->
+<div class="flex items-start gap-3 max-w-[85%] self-start">
+<div class="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-white text-[18px]" data-icon="smart_toy">smart_toy</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="bg-surface-container-highest px-4 py-3 rounded-tr-xl rounded-br-xl rounded-bl-xl shadow-sm border border-white/40">
+<p class="font-body-md text-body-md text-on-secondary-container">
+                            An apple has about 95 calories. It also provides about 4.5 grams of fiber. Would you like me to log that for you?
+                        </p>
+<div class="mt-3 flex flex-wrap gap-2">
+<button class="bg-white/80 border border-outline-variant px-3 py-1.5 rounded-lg text-label-md font-label-md text-primary flex items-center gap-2 hover:bg-white transition-colors">
+<span class="material-symbols-outlined text-[16px]" data-icon="add_task">add_task</span>
+                                Log Apple
+                            </button>
+<button class="bg-white/80 border border-outline-variant px-3 py-1.5 rounded-lg text-label-md font-label-md text-secondary hover:bg-white transition-colors">
+                                Details
+                            </button>
+</div>
+</div>
+<span class="text-[10px] font-label-sm text-secondary ml-1">08:45 AM</span>
+</div>
+</div>
+<!-- User Message with Image -->
+<div class="flex flex-col gap-1 items-end max-w-[85%] self-end">
+<div class="bg-primary-container px-4 py-3 rounded-tl-xl rounded-bl-xl rounded-br-xl shadow-sm">
+<div class="w-full h-40 rounded-lg overflow-hidden mb-2">
+<img alt="Salad Bowl" class="w-full h-full object-cover" data-alt="A vibrant, fresh salad bowl featuring grilled chicken, sliced avocados, cherry tomatoes, and mixed greens, presented on a minimalist white ceramic plate. The scene is shot from a top-down perspective with bright, natural light filtering in from the side, creating soft, elegant shadows. The aesthetic is clean, healthy, and high-end, perfectly fitting a professional nutrition tracking application." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhosFllRxGokWyxVCeBUlk8Zgi7vad3i81RJLaJAVGoDZtiUL1nlZ-KjABSuaYTq8FI9zfluLjYCYWU5WbQ0yz7q2Edwsl4TUJ5U4XChkBkTqpSojck9GWF5TvgIEsOMMI7x8XdpfyXLcYDs1byLuy8-M_zxb2OOXihe-k38y29GSyCuV0JXAbQNjkin1L8TTRP_mctczi3J2xzjVvav2IIHLDkbPNcjhcXjaBwqDAGYF_SctWXzm1vlt3Pdq16O04PB5YztiQFjUC"/>
+</div>
+<p class="font-body-md text-body-md text-on-primary-container">
+                        Can you estimate the macros for this lunch?
+                    </p>
+</div>
+<span class="text-[10px] font-label-sm text-secondary mr-1 text-right">08:50 AM</span>
+</div>
+<!-- AI Typing Indicator (Subtle) -->
+<div class="flex items-start gap-3 self-start opacity-60">
+<div class="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-white text-[18px]" data-icon="smart_toy">smart_toy</span>
+</div>
+<div class="bg-surface-container-highest px-4 py-3 rounded-full flex gap-1 items-center">
+<div class="w-1.5 h-1.5 bg-secondary rounded-full animate-pulse"></div>
+<div class="w-1.5 h-1.5 bg-secondary rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+<div class="w-1.5 h-1.5 bg-secondary rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Action Area (Sticky Input) -->
+<div class="fixed bottom-20 left-0 w-full px-gutter pb-4 bg-gradient-to-t from-background via-background/90 to-transparent z-40">
+<div class="max-w-2xl mx-auto flex items-center gap-3 bg-surface border border-outline-variant rounded-2xl p-2 custom-shadow-lg">
+<button class="w-10 h-10 flex items-center justify-center text-secondary hover:bg-surface-container-high rounded-xl transition-colors active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="add_box">add_box</span>
+</button>
+<input class="flex-1 bg-transparent border-none focus:ring-0 text-body-md font-body-md text-on-surface placeholder:text-outline py-2" placeholder="Ask about a meal or log activity..." type="text"/>
+<button class="bg-primary text-on-primary w-10 h-10 flex items-center justify-center rounded-xl hover:opacity-90 active:scale-95 transition-all">
+<span class="material-symbols-outlined" data-icon="send">send</span>
+</button>
+</div>
+</div>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 dark:bg-surface-dim/90 backdrop-blur-lg shadow-[0_-4px_12px_rgba(52,73,94,0.08)]">
+<div class="flex justify-around items-center h-20 px-2 w-full max-w-container-max mx-auto">
+<!-- Dashboard -->
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-colors active:scale-90 transition-transform duration-200 px-3 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-sm text-label-sm">Dashboard</span>
+</a>
+<!-- Log -->
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-colors active:scale-90 transition-transform duration-200 px-3 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="add_box">add_box</span>
+<span class="font-label-sm text-label-sm">Log</span>
+</a>
+<!-- AI Camera -->
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-colors active:scale-90 transition-transform duration-200 px-3 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="photo_camera">photo_camera</span>
+<span class="font-label-sm text-label-sm">AI Camera</span>
+</a>
+<!-- Chat (Active) -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-3 py-1 transition-colors active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="forum" style="font-variation-settings: 'FILL' 1;">forum</span>
+<span class="font-label-sm text-label-sm">Chat</span>
+</a>
+<!-- History -->
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-colors active:scale-90 transition-transform duration-200 px-3 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-label-sm text-label-sm">History</span>
+</a>
+</div>
+</nav>
+</body></html>

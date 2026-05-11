@@ -1,5 +1,7 @@
-import { useState, useCallback, useRef, useEffect } from 'preact/hooks';
+import { useState, useCallback, useRef, useEffect, useMemo } from 'preact/hooks';
+import { useLocation } from 'preact-iso';
 import { Icon } from '../components/Icon';
+import { NavSlot } from '../components/NavSlot';
 import { useNutrition, useRecentFoods } from '../hooks';
 import type { RecentFoodItem } from '../hooks';
 import { isAIConfigured } from '../ai';
@@ -10,9 +12,12 @@ import type { FoodEntry, MealLog, NutritionGoals, UserProfile, StarredFood } fro
 
 interface NutritionProps {
   profile: UserProfile | null;
+  mode?: 'dashboard' | 'log' | 'aiCamera' | 'chat';
 }
 
 type MealType = MealLog['meal'];
+
+type AddFoodTab = 'recent' | 'manual' | 'scan' | 'ai';
 
 const MEAL_CONFIG: { type: MealType; label: string; icon: string }[] = [
   { type: 'breakfast', label: 'Breakfast', icon: 'egg_alt' },
@@ -200,8 +205,9 @@ function RecentFoodRow({ food, starred, frequency, onToggleStar, onAdd }: {
 }
 
 // Add Food Modal
-function AddFoodModal({ mealType, onAdd, onAddMultiple, onClose, recentFoods, starredFoods, toggleStar, isStarred, reloadRecent }: {
+function AddFoodModal({ mealType, initialTab, onAdd, onAddMultiple, onClose, recentFoods, starredFoods, toggleStar, isStarred, reloadRecent }: {
   mealType: MealType;
+  initialTab?: AddFoodTab;
   onAdd: (food: FoodEntry) => void;
   onAddMultiple: (foods: FoodEntry[]) => void;
   onClose: () => void;
@@ -212,7 +218,7 @@ function AddFoodModal({ mealType, onAdd, onAddMultiple, onClose, recentFoods, st
   reloadRecent: () => Promise<void>;
 }) {
   const hasHistory = recentFoods.length > 0 || starredFoods.length > 0;
-  const [tab, setTab] = useState<'recent' | 'manual' | 'scan' | 'ai'>(hasHistory ? 'recent' : (isAIConfigured() ? 'ai' : 'manual'));
+  const [tab, setTab] = useState<AddFoodTab>(() => initialTab ?? (hasHistory ? 'recent' : (isAIConfigured() ? 'ai' : 'manual')));
   const [recentSearch, setRecentSearch] = useState('');
   const [name, setName] = useState('');
   const [calories, setCalories] = useState('');
@@ -1246,9 +1252,16 @@ const NUTRITION_QUICK_ACTIONS = [
   { label: 'How can I improve my diet?', icon: 'lightbulb' },
 ];
 
-function NutritionChat({ totals, goals }: {
+function NutritionChat({
+  totals,
+  goals,
+  variant = 'compact',
+  onOpenLog,
+}: {
   totals: { calories: number; protein: number; carbs: number; fats: number };
   goals: NutritionGoals;
+  variant?: 'compact' | 'full';
+  onOpenLog?: () => void;
 }) {
   const [messages, setMessages] = useStore<NutritionChatMessage[]>('nutrition-chat', []);
   const [input, setInput] = useState('');
@@ -1310,15 +1323,116 @@ function NutritionChat({ totals, goals }: {
 
   if (!isAIConfigured()) {
     return (
-      <div class="bg-surface-dark rounded-xl p-4 border border-white/5 text-center">
-        <Icon name="smart_toy" class="text-3xl text-slate-500 mb-2" />
-        <p class="text-slate-300 text-sm mb-1">AI Nutrition Coach</p>
-        <p class="text-slate-500 text-xs">Set up your API key in Profile to chat about nutrition.</p>
+      <div class={variant === 'full' ? 'flex-1 flex items-center justify-center' : 'bg-surface-dark rounded-xl p-4 border border-white/5 text-center'}>
+        <div class={variant === 'full' ? 'px-5 text-center' : ''}>
+          <Icon name="smart_toy" class={variant === 'full' ? 'text-4xl text-slate-500 mb-2' : 'text-3xl text-slate-500 mb-2'} />
+          <p class="text-slate-300 text-sm mb-1">AI Nutrition Coach</p>
+          <p class="text-slate-500 text-xs">Set up your API key in Profile to chat about nutrition.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (variant === 'full') {
+    return (
+      <div class="flex flex-col h-full">
+        <div class="flex-1 overflow-y-auto no-scrollbar px-5 pt-2 pb-56">
+          {messages.length === 0 ? (
+            <div class="pt-8">
+              <p class="text-xs text-slate-500 mb-3">Quick questions:</p>
+              <div class="space-y-2">
+                {NUTRITION_QUICK_ACTIONS.map((action) => (
+                  <button
+                    key={action.label}
+                    onClick={() => sendMessage(action.label)}
+                    class="w-full flex items-center gap-3 p-3 rounded-xl bg-surface-darker text-left hover:bg-white/5 transition-colors"
+                  >
+                    <Icon name={action.icon} class="text-primary text-lg" />
+                    <span class="text-sm text-slate-300">{action.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div class="space-y-3">
+              {messages.map((msg) => {
+                const isUser = msg.role === 'user';
+                return (
+                  <div key={msg.id} class={`flex ${isUser ? 'justify-end' : 'justify-start'} gap-3`}>
+                    {!isUser && (
+                      <div class="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center flex-shrink-0">
+                        <Icon name="smart_toy" class="text-white" />
+                      </div>
+                    )}
+                    <div
+                      class={`max-w-[85%] rounded-2xl px-4 py-2.5 ${
+                        isUser
+                          ? 'bg-primary text-bg-dark rounded-br-xl'
+                          : 'bg-surface-darker text-slate-200 rounded-bl-xl border border-white/5'
+                      }`}
+                    >
+                      <p class="text-sm whitespace-pre-wrap">{msg.content}</p>
+                      <div class={`text-[11px] text-slate-300 mt-2 ${isUser ? 'text-right' : ''}`}>
+                        {formatTime(new Date(msg.timestamp).getTime())}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              {loading && (
+                <div class="flex justify-start">
+                  <div class="bg-surface-darker rounded-2xl rounded-bl-xl px-4 py-3 border border-white/5">
+                    <div class="flex gap-1.5">
+                      <div class="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style="animation-delay: 0ms" />
+                      <div class="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style="animation-delay: 150ms" />
+                      <div class="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style="animation-delay: 300ms" />
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+          )}
+        </div>
+
+        <NavSlot>
+          <div class="nav-island flex items-center gap-2 px-3 py-2">
+            <button
+              onClick={() => onOpenLog?.()}
+              class="w-10 h-10 flex items-center justify-center text-slate-300 hover:bg-white/5 transition-colors rounded-xl active:scale-95"
+              title="Log"
+            >
+              <Icon name="add_box" class="text-lg" />
+            </button>
+            <input
+              type="text"
+              value={input}
+              onInput={(e) => setInput((e.target as HTMLInputElement).value)}
+              onKeyDown={(e) => {
+                const ke = e as any;
+                if (ke.key === 'Enter' && !ke.shiftKey) {
+                  ke.preventDefault();
+                  sendMessage(input);
+                }
+              }}
+              placeholder="Ask about a meal or nutrition..."
+              class="flex-1 bg-transparent border-none focus:ring-0 text-sm text-white placeholder-slate-500"
+            />
+            <button
+              onClick={() => sendMessage(input)}
+              disabled={!input.trim() || loading}
+              class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-bg-dark shrink-0 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-transform"
+            >
+              <Icon name="send" class="text-lg" />
+            </button>
+          </div>
+        </NavSlot>
       </div>
     );
   }
 
   return (
+
     <div class="bg-surface-dark rounded-xl border border-white/5 overflow-hidden">
       {/* Header */}
       <div class="flex items-center gap-3 p-4 border-b border-white/5">
@@ -1428,13 +1542,38 @@ function formatDisplayDate(dateStr: string): string {
   return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
-export function Nutrition({ profile }: NutritionProps) {
+function formatTime(ts: number): string {
+  return new Date(ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+}
+
+export function Nutrition({ profile, mode = 'dashboard' }: NutritionProps) {
   const [date, setDate] = useState(getLocalDate());
   const { meals, goals, totals, loading, addFoodToMeal, removeFoodFromMeal, updateGoals } = useNutrition(date);
   const { recentFoods, starredFoods, toggleStar, isStarred, reload: reloadRecent } = useRecentFoods();
   const [addingMeal, setAddingMeal] = useState<MealType | null>(null);
+  const [addingMealTab, setAddingMealTab] = useState<AddFoodTab | undefined>(undefined);
   const [showGoals, setShowGoals] = useState(false);
-  const isToday = date === getLocalDate();
+  const { route } = useLocation();
+  const todayStr = getLocalDate();
+  const yesterdayStr = shiftDate(todayStr, -1);
+  const twoDaysAgoStr = shiftDate(todayStr, -2);
+  const isToday = date === todayStr;
+
+  const showDashboard = mode === 'dashboard';
+  const showLog = mode === 'log';
+  const showAICamera = false;
+  const showChat = mode === 'chat';
+
+  const [logSelectedMeal, setLogSelectedMeal] = useState<MealType>('breakfast');
+  const [logSearch, setLogSearch] = useState('');
+
+  const recentDashboardLogs = useMemo(() => {
+    const mealsWithEntries = meals.filter((m) => m.entries.length > 0);
+    return mealsWithEntries
+      .slice()
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, 3);
+  }, [meals]);
 
   const handleAddFood = useCallback((food: FoodEntry) => {
     if (!addingMeal) return;
@@ -1444,6 +1583,7 @@ export function Nutrition({ profile }: NutritionProps) {
   const handleAddFoodAndClose = useCallback((food: FoodEntry) => {
     handleAddFood(food);
     setAddingMeal(null);
+    setAddingMealTab(undefined);
     reloadRecent();
   }, [handleAddFood, reloadRecent]);
 
@@ -1451,6 +1591,7 @@ export function Nutrition({ profile }: NutritionProps) {
     if (!addingMeal) return;
     foods.forEach((f) => addFoodToMeal(addingMeal, f));
     setAddingMeal(null);
+    setAddingMealTab(undefined);
     reloadRecent();
   }, [addingMeal, addFoodToMeal, reloadRecent]);
 
@@ -1470,94 +1611,343 @@ export function Nutrition({ profile }: NutritionProps) {
     );
   }
 
+  const selectedMealEntries = getMealEntries(logSelectedMeal);
+  const selectedMealCalories = selectedMealEntries.reduce((sum, e) => sum + e.calories, 0);
+  const selectedMealProtein = selectedMealEntries.reduce((sum, e) => sum + e.protein, 0);
+  const selectedMealCarbs = selectedMealEntries.reduce((sum, e) => sum + e.carbs, 0);
+  const selectedMealFats = selectedMealEntries.reduce((sum, e) => sum + e.fats, 0);
+  const selectedMealFirst = selectedMealEntries[0];
+  const selectedMealConfig = MEAL_CONFIG.find((m) => m.type === logSelectedMeal);
+  const selectedMealLabel = selectedMealConfig?.label || logSelectedMeal;
+
   return (
-    <main class="flex-1 overflow-y-auto no-scrollbar pb-40">
+    <main class={showChat ? 'flex-1 flex flex-col overflow-hidden no-scrollbar' : 'flex-1 overflow-y-auto no-scrollbar pb-40'}>
       {/* Header */}
       <div class="px-5 pt-6 pt-safe pb-2">
         <div class="flex items-center justify-between mb-2">
           <div>
-            <p class="text-sm font-medium text-slate-400">Track your meals</p>
-            <h1 class="text-2xl font-bold tracking-tight text-white">Nutrition</h1>
+            {showChat ? (
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/10 bg-surface-darker flex items-center justify-center">
+                  <Icon name="account_circle" class="text-primary text-2xl" />
+                </div>
+                <span class="text-lg font-bold text-primary">Plate Patrol</span>
+              </div>
+            ) : (
+              <>
+                <p class="text-sm font-medium text-slate-400">
+                  {showDashboard
+                    ? 'Track your meals'
+                    : showLog
+                      ? 'Log what you ate'
+                      : showChat
+                        ? 'Nutrition Coach'
+                        : 'Scan & log nutrition'}
+                </p>
+                <h1 class="text-2xl font-bold tracking-tight text-white">
+                  {showDashboard ? 'Nutrition' : showLog ? 'Log Meal' : showChat ? 'Chat' : 'AI Camera'}
+                </h1>
+              </>
+            )}
           </div>
-          <button
-            onClick={() => setShowGoals(true)}
-            class="w-10 h-10 flex items-center justify-center rounded-full bg-surface-dark text-slate-300 hover:text-primary transition-colors"
-            title="Edit goals"
-          >
-            <Icon name="tune" />
-          </button>
+          <div class="flex items-center gap-2">
+            {!showChat && (
+              <button
+                onClick={() => setShowGoals(true)}
+                class="w-10 h-10 flex items-center justify-center rounded-full bg-surface-dark text-slate-300 hover:text-primary transition-colors"
+                title="Edit goals"
+              >
+                <Icon name="tune" />
+              </button>
+            )}
+            <button
+              onClick={() => route('/settings')}
+              class="w-10 h-10 flex items-center justify-center rounded-full bg-surface-dark text-slate-300 hover:text-primary transition-colors"
+              title="Settings"
+            >
+              <Icon name="settings" />
+            </button>
+          </div>
         </div>
-        {/* Date navigation */}
-        <div class="flex items-center justify-between bg-surface-dark rounded-xl px-3 py-2 border border-white/5">
-          <button
-            onClick={() => setDate(shiftDate(date, -1))}
-            class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-300 hover:text-primary hover:bg-white/5 transition-colors"
-          >
-            <Icon name="chevron_left" class="text-xl" />
-          </button>
-          <button
-            onClick={() => setDate(getLocalDate())}
-            class="flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/5 transition-colors"
-          >
-            <Icon name="calendar_today" class="text-primary text-sm" />
-            <span class="text-sm font-semibold text-white">{formatDisplayDate(date)}</span>
-          </button>
-          <button
-            onClick={() => setDate(shiftDate(date, 1))}
-            disabled={isToday}
-            class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-300 hover:text-primary hover:bg-white/5 transition-colors disabled:opacity-20 disabled:cursor-not-allowed"
-          >
-            <Icon name="chevron_right" class="text-xl" />
-          </button>
-        </div>
+        {/* Date navigation (Dashboard only) */}
+        {showDashboard && (
+          <div class="flex items-center justify-between bg-surface-dark rounded-xl px-3 py-2 border border-white/5">
+            <button
+              onClick={() => setDate(shiftDate(date, -1))}
+              class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-300 hover:text-primary hover:bg-white/5 transition-colors"
+            >
+              <Icon name="chevron_left" class="text-xl" />
+            </button>
+            <button
+              onClick={() => setDate(getLocalDate())}
+              class="flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/5 transition-colors"
+            >
+              <Icon name="calendar_today" class="text-primary text-sm" />
+              <span class="text-sm font-semibold text-white">{formatDisplayDate(date)}</span>
+            </button>
+            <button
+              onClick={() => setDate(shiftDate(date, 1))}
+              disabled={isToday}
+              class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-300 hover:text-primary hover:bg-white/5 transition-colors disabled:opacity-20 disabled:cursor-not-allowed"
+            >
+              <Icon name="chevron_right" class="text-xl" />
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Calorie Ring */}
-      <div class="px-5 relative flex justify-center" style={{ height: '220px' }}>
-        <CalorieRing consumed={totals.calories} goal={goals.calories} />
-      </div>
+      {(showLog || showAICamera) && (
+        <div class="px-5 pt-3 pb-2">
+          <div class="space-y-3">
+            <div class="flex gap-2 items-center">
+              <div class="relative flex-1">
+                <Icon name="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg" />
+                <input
+                  type="text"
+                  value={logSearch}
+                  onInput={(e) => setLogSearch((e.target as HTMLInputElement).value)}
+                  placeholder="Search food items..."
+                  class="w-full pl-10 pr-3 py-2.5 bg-surface-dark border border-white/5 rounded-xl text-sm text-white placeholder-slate-500 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
+                />
+              </div>
+              <button
+                onClick={() => {
+                  setAddingMealTab('scan');
+                  setAddingMeal(logSelectedMeal);
+                }}
+                class="w-11 h-11 rounded-xl bg-surface-dark border border-white/5 flex items-center justify-center active:scale-95 transition-transform"
+                title="Scan"
+              >
+                <Icon name="qr_code_scanner" class="text-primary text-2xl" />
+              </button>
+            </div>
 
-      {/* Macro Bars */}
-      <div class="px-5 mb-6">
-        <div class="bg-surface-dark rounded-xl p-4 border border-white/5 space-y-3">
-          <MacroBar label="Protein" current={totals.protein} goal={goals.protein} color="#60a5fa" />
-          <MacroBar label="Carbs" current={totals.carbs} goal={goals.carbs} color="#fbbf24" />
-          <MacroBar label="Fats" current={totals.fats} goal={goals.fats} color="#f87171" />
+            <div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+              {[
+                { id: todayStr, label: 'Today' },
+                { id: yesterdayStr, label: 'Yesterday' },
+                { id: twoDaysAgoStr, label: 'Oct 24' },
+              ].map((d) => {
+                const active = date === d.id;
+                return (
+                  <button
+                    key={d.id}
+                    onClick={() => setDate(d.id)}
+                    class={`flex-none px-4 py-2 rounded-full font-semibold text-[12px] transition-colors active:scale-95 ${
+                      active
+                        ? 'bg-primary-container text-on-primary-container'
+                        : 'bg-surface-dark text-slate-400 border border-white/5'
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Meal Sections */}
-      <div class="px-5 space-y-3">
-        <div class="flex items-center justify-between mb-1">
-          <h3 class="text-lg font-bold text-white">Meals</h3>
-          <span class="text-xs text-primary font-medium">{totals.calories} cal total</span>
+      {showDashboard && (
+        <div class="px-5 relative flex justify-center" style={{ height: '220px' }}>
+          <CalorieRing consumed={totals.calories} goal={goals.calories} />
         </div>
-        {MEAL_CONFIG.map((config) => (
-          <MealSection
-            key={config.type}
-            config={config}
-            entries={getMealEntries(config.type)}
-            onAddFood={() => setAddingMeal(config.type)}
-            onRemoveFood={(foodId) => removeFoodFromMeal(config.type, foodId)}
-            onToggleStar={toggleStar}
-            isStarred={isStarred}
-          />
-        ))}
-      </div>
+      )}
 
-      {/* Nutrition Chat */}
-      <div class="px-5 pt-6 pb-10">
-        <h3 class="text-lg font-bold text-white mb-3">Nutrition Coach</h3>
-        <NutritionChat totals={totals} goals={goals} />
-      </div>
+      {showDashboard && (
+        <div class="px-5 mb-6">
+          <div class="bg-surface-dark rounded-xl p-4 border border-white/5 space-y-3">
+            <MacroBar label="Protein" current={totals.protein} goal={goals.protein} color="#60a5fa" />
+            <MacroBar label="Carbs" current={totals.carbs} goal={goals.carbs} color="#fbbf24" />
+            <MacroBar label="Fats" current={totals.fats} goal={goals.fats} color="#f87171" />
+          </div>
+        </div>
+      )}
+
+      {showDashboard && (
+        <div class="px-5 space-y-3">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-lg font-bold text-white">Recent Logs</h3>
+            <button
+              onClick={() => route('/history')}
+              class="text-xs font-semibold text-primary hover:opacity-90 transition-opacity"
+            >
+              View all
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            {recentDashboardLogs.length === 0 ? (
+              <div class="bg-surface-dark rounded-xl border border-white/5 p-4 text-center">
+                <Icon name="history" class="text-4xl text-slate-600 mb-2" />
+                <p class="text-slate-300 text-sm">No logs yet</p>
+                <p class="text-slate-500 text-xs mt-1">Add a meal to start tracking.</p>
+              </div>
+            ) : (
+              recentDashboardLogs.map((meal) => {
+                const config = MEAL_CONFIG.find((c) => c.type === meal.meal);
+                const icon = config?.icon || 'restaurant';
+                const label = config?.label || meal.meal;
+                const kcal = meal.entries.reduce((s, e) => s + e.calories, 0);
+                const first = meal.entries[0];
+                const extra = meal.entries.length - 1;
+                const summary = extra <= 0 ? first?.name : `${first?.name} + ${extra} more`;
+
+                return (
+                  <button
+                    key={meal.id}
+                    onClick={() => {
+                      setAddingMealTab('recent');
+                      setAddingMeal(meal.meal);
+                    }}
+                    class="w-full bg-surface-dark rounded-xl border border-white/5 p-4 flex items-center gap-3 hover:border-primary/30 transition-colors active:scale-[0.99]"
+                  >
+                    <div class="w-12 h-12 rounded-lg bg-surface-darker flex items-center justify-center shrink-0">
+                      <Icon name={icon} class="text-primary" />
+                    </div>
+                    <div class="flex-1 min-w-0 text-left">
+                      <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2">
+                            <span class="text-sm font-semibold text-white truncate">{label}</span>
+                            <span class="text-[10px] text-slate-400 whitespace-nowrap">{formatTime(meal.timestamp)}</span>
+                          </div>
+                          <div class="text-[10px] text-slate-400 mt-1 truncate">{summary}</div>
+                        </div>
+                        <div class="shrink-0 text-right">
+                          <div class="text-sm font-semibold text-white">{kcal} cal</div>
+                          <div class="text-[10px] text-slate-500 mt-1">Tap to edit</div>
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+
+          <button
+            onClick={() => route('/log')}
+            class="w-full bg-primary text-bg-dark rounded-xl py-4 flex items-center justify-center gap-3 shadow-lg active:scale-[0.98] transition-transform"
+          >
+            <Icon name="photo_camera" class="text-2xl" filled={true} />
+            <span class="text-base font-bold">AI Log</span>
+          </button>
+        </div>
+      )}
+
+      {(showLog || showAICamera) && (
+        <div class="px-5 mb-6">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-lg font-bold text-white">Meal Time</h3>
+            <span class="text-xs text-primary font-medium">{totals.calories} cal total</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            {MEAL_CONFIG.map((config) => (
+              <button
+                key={config.type}
+                onClick={() => {
+                  setLogSelectedMeal(config.type);
+                  setAddingMealTab('recent');
+                  setAddingMeal(config.type);
+                }}
+                class="bg-surface-dark rounded-xl border border-white/5 p-4 h-28 flex flex-col justify-between active:scale-95 transition-transform"
+              >
+                <div class="w-10 h-10 rounded-lg bg-surface-darker flex items-center justify-center">
+                  <Icon name={config.icon} class="text-primary text-xl" />
+                </div>
+                <div class="text-left">
+                  <div class="text-sm font-semibold text-white">{config.label}</div>
+                  <div class="text-[10px] text-slate-400">
+                    {showAICamera ? 'Scan label' : 'Add food'}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {(showLog || showAICamera) && (
+        <div class="px-5 mb-6">
+          <div class="bg-surface-dark rounded-xl p-4 border border-white/5">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <h3 class="text-lg font-bold text-white">{selectedMealFirst ? selectedMealFirst.name : `${selectedMealLabel}`}</h3>
+                <p class="text-[10px] text-slate-400 mt-1">
+                  {selectedMealEntries.length === 0
+                    ? 'No items yet'
+                    : selectedMealEntries.length === 1
+                      ? '1 item'
+                      : `${selectedMealEntries.length} items`}
+                </p>
+              </div>
+              <div class="bg-primary/15 px-3 py-1 rounded-lg">
+                <span class="text-lg font-bold text-white">{selectedMealCalories}</span>
+                <div class="text-[10px] font-semibold text-primary uppercase">kcal</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 border-t border-white/5 pt-4">
+              <div class="text-center">
+                <div class="w-full bg-surface-darker h-1.5 rounded-full mb-2 overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style={{ width: `${Math.min((selectedMealProtein / Math.max(goals.protein, 1)) * 100, 100)}%` }} />
+                </div>
+                <div class="text-sm font-semibold text-white">{Math.round(selectedMealProtein)}g</div>
+                <div class="text-[10px] text-slate-400">Protein</div>
+              </div>
+              <div class="text-center">
+                <div class="w-full bg-surface-darker h-1.5 rounded-full mb-2 overflow-hidden">
+                  <div class="h-full bg-[#fbbf24] rounded-full" style={{ width: `${Math.min((selectedMealCarbs / Math.max(goals.carbs, 1)) * 100, 100)}%` }} />
+                </div>
+                <div class="text-sm font-semibold text-white">{Math.round(selectedMealCarbs)}g</div>
+                <div class="text-[10px] text-slate-400">Carbs</div>
+              </div>
+              <div class="text-center">
+                <div class="w-full bg-surface-darker h-1.5 rounded-full mb-2 overflow-hidden">
+                  <div class="h-full bg-[#f87171] rounded-full" style={{ width: `${Math.min((selectedMealFats / Math.max(goals.fats, 1)) * 100, 100)}%` }} />
+                </div>
+                <div class="text-sm font-semibold text-white">{Math.round(selectedMealFats)}g</div>
+                <div class="text-[10px] text-slate-400">Fat</div>
+              </div>
+            </div>
+
+            <button
+              onClick={() => {
+                setAddingMealTab(showAICamera ? 'scan' : 'recent');
+                setAddingMeal(logSelectedMeal);
+              }}
+              class="w-full mt-4 py-4 bg-primary text-bg-dark rounded-xl font-bold active:scale-[0.99] transition-transform"
+            >
+              Confirm & Log Meal
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showChat && (
+        <div class="flex-1 flex flex-col overflow-hidden">
+          <div class="px-5 pt-5 pb-2">
+            <div class="flex justify-center mb-2">
+              <span class="bg-primary/10 px-4 py-1 rounded-full text-[12px] font-semibold text-slate-300">
+                Today
+              </span>
+            </div>
+          </div>
+          <div class="flex-1 overflow-hidden">
+            <NutritionChat totals={totals} goals={goals} variant="full" onOpenLog={() => route('/log')} />
+          </div>
+        </div>
+      )}
 
       {/* Add food modal */}
       {addingMeal && (
         <AddFoodModal
           mealType={addingMeal}
+          initialTab={addingMealTab}
           onAdd={handleAddFoodAndClose}
           onAddMultiple={handleAddMultipleFoods}
-          onClose={() => setAddingMeal(null)}
+          onClose={() => { setAddingMeal(null); setAddingMealTab(undefined); }}
           recentFoods={recentFoods}
           starredFoods={starredFoods}
           toggleStar={toggleStar}

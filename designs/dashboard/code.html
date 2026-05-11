@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Mint &amp; Slate - Nutrition Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed-variant": "#34495e",
+                        "outline": "#6c7b6d",
+                        "surface-container": "#eceeef",
+                        "on-primary-fixed": "#00210c",
+                        "primary-fixed-dim": "#4ae183",
+                        "surface-variant": "#e1e3e4",
+                        "secondary-fixed-dim": "#b3c9e2",
+                        "surface-bright": "#f8fafb",
+                        "surface-container-highest": "#e1e3e4",
+                        "surface-container-high": "#e6e8e9",
+                        "on-tertiary": "#ffffff",
+                        "surface-tint": "#006d37",
+                        "tertiary-fixed-dim": "#bacac3",
+                        "tertiary-container": "#a7b6af",
+                        "primary-fixed": "#6bfe9c",
+                        "surface": "#f8fafb",
+                        "surface-dim": "#d8dadb",
+                        "on-secondary-container": "#50657b",
+                        "on-secondary-fixed": "#051d30",
+                        "surface-container-low": "#f2f4f5",
+                        "outline-variant": "#bbcbbb",
+                        "error": "#ba1a1a",
+                        "primary-container": "#2ecc71",
+                        "on-surface": "#191c1d",
+                        "secondary": "#4b6076",
+                        "on-surface-variant": "#3d4a3e",
+                        "on-primary": "#ffffff",
+                        "inverse-on-surface": "#eff1f2",
+                        "secondary-fixed": "#cfe5ff",
+                        "secondary-container": "#cce2fc",
+                        "on-primary-fixed-variant": "#005228",
+                        "on-secondary": "#ffffff",
+                        "inverse-primary": "#4ae183",
+                        "background": "#f8fafb",
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed-variant": "#3c4a44",
+                        "primary": "#006d37",
+                        "on-primary-container": "#005027",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-surface": "#2e3132",
+                        "on-background": "#191c1d",
+                        "tertiary-fixed": "#d6e6de",
+                        "tertiary": "#53625c",
+                        "on-tertiary-container": "#3a4842",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-fixed": "#111e1a",
+                        "on-error-container": "#93000a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "1.5rem",
+                        "stack-sm": "0.5rem",
+                        "stack-lg": "2rem",
+                        "margin-mobile": "1rem",
+                        "stack-md": "1rem",
+                        "margin-desktop": "2.5rem",
+                        "container-max": "1200px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Manrope"],
+                        "headline-lg": ["Manrope"],
+                        "label-md": ["Inter"],
+                        "headline-xl": ["Manrope"],
+                        "body-sm": ["Inter"],
+                        "headline-lg-mobile": ["Manrope"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md selection:bg-primary/20">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface-dim/80 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-gutter h-16 w-full">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/10">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="A professional studio headshot of a healthy, glowing young woman with a friendly smile, set against a soft-focus minimalist background. The lighting is bright and airy, reflecting a clean and modern wellness aesthetic. The image uses a natural color palette with subtle hints of soft greens and neutral tones to match a premium healthcare application." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwj_ZRG-Pmt00fOQv_sgtHlOryQiyyTjTU_MVNk37WwuoKZTinjjuyY8bUrbZlJdDXr-Fy4CyQlXBQJErjZAu_G3fATdzB8suC8BE-iN4EswLm6MT9hx5Z2zRhk-GKJqATI_jHEEfnFsgMCEl4f-WjaZILZhiPENEhg_P1-Ws-OWfpsaPZhgABGuX22qrmF8ZK6EZ2T6EdmQ48zIpoxpWu9zoaLit2dwCYCfHctSmgXFTNPfRJECCbtiCEu0zzIuUpRQPCvyGh9NZq"/>
+</div>
+<span class="font-headline-md text-headline-md font-bold text-primary">Mint &amp; Slate</span>
+</div>
+<button class="text-primary hover:opacity-80 transition-opacity active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<main class="pt-20 pb-28 px-gutter max-w-lg mx-auto space-y-stack-lg">
+<!-- Summary Section: Circular Progress & Macros -->
+<section class="space-y-stack-md">
+<div class="bg-surface-container-lowest rounded-xl p-gutter shadow-[0_4px_12px_rgba(52,73,94,0.08)]">
+<div class="flex flex-col items-center">
+<div class="relative inline-flex items-center justify-center">
+<!-- SVG Progress Ring -->
+<svg class="w-48 h-48">
+<circle class="text-surface-container stroke-current" cx="96" cy="96" fill="transparent" r="80" stroke-width="12"></circle>
+<circle class="text-primary stroke-current progress-ring-circle" cx="96" cy="96" fill="transparent" r="80" stroke-dasharray="502.6" stroke-dashoffset="150" stroke-linecap="round" stroke-width="12"></circle>
+</svg>
+<div class="absolute flex flex-col items-center">
+<span class="font-headline-xl text-headline-xl text-primary">1,450</span>
+<span class="font-label-md text-label-md text-secondary">/ 2,200 kcal</span>
+</div>
+</div>
+<p class="mt-stack-sm font-label-md text-label-md text-primary bg-primary/10 px-3 py-1 rounded-full">750 kcal left</p>
+</div>
+<!-- Macro Breakdown -->
+<div class="mt-8 grid grid-cols-3 gap-4">
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="font-label-sm text-label-sm text-secondary">Protein</span>
+<span class="font-label-md text-label-md text-on-surface">92g</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full w-[65%]"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="font-label-sm text-label-sm text-secondary">Carbs</span>
+<span class="font-label-md text-label-md text-on-surface">160g</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-secondary-container rounded-full w-[45%]"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="font-label-sm text-label-sm text-secondary">Fats</span>
+<span class="font-label-md text-label-md text-on-surface">45g</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-on-secondary-fixed-variant rounded-full w-[80%]"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- AI Log CTA -->
+<section>
+<button class="w-full bg-primary text-on-primary rounded-xl py-4 flex items-center justify-center gap-3 shadow-lg active:scale-[0.98] transition-transform">
+<span class="material-symbols-outlined" data-icon="photo_camera" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
+<span class="font-headline-md text-headline-md">AI Log</span>
+</button>
+</section>
+<!-- Recent Logs -->
+<section class="space-y-stack-md">
+<div class="flex justify-between items-center px-1">
+<h2 class="font-headline-md text-headline-md text-on-surface">Recent Logs</h2>
+<button class="font-label-md text-label-md text-primary">View all</button>
+</div>
+<div class="space-y-3">
+<!-- Log Item 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 flex items-center gap-4 shadow-sm border border-surface-container">
+<div class="w-14 h-14 rounded-lg overflow-hidden bg-surface-container flex-shrink-0">
+<img alt="Breakfast: Avocado Toast" class="w-full h-full object-cover" data-alt="A macro close-up of a vibrant, healthy breakfast dish featuring perfectly toasted sourdough topped with creamy smashed avocado, chili flakes, and sprouts. The lighting is warm and natural, suggesting a bright morning atmosphere. The image is clean and minimalist, focusing on fresh ingredients that align with a nutritious wellness lifestyle." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDli8bk-axMmCewFxgYB3ysgFxsn4FjjCLfrFJpmtG0eVvfSIbtsyHonGhOPMn2ppZms_c4U_BcY1rerOPxBMCgvAm0N9EKPC4o1BPRzErhujFXOmYMXauCsl58qzrDL0W6hC3XU2H19Trp3DpgP3ac4QsZnCRoUca3AoM9VhKFht5iZxZzLkLgCIuF3RwYLDWo17cJuJTOZDPg5VPCkEJEC2W3ox3ZvE62Y-HuJRo-Xx303eh2KhygvVyGvoJ1np1w5mpe9ar78Jc0"/>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between items-start">
+<h3 class="font-label-md text-label-md text-on-surface">Breakfast</h3>
+<span class="font-label-sm text-label-sm text-secondary">08:30 AM</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">Avocado Toast &amp; Poached Egg</p>
+</div>
+<div class="text-right">
+<p class="font-label-md text-label-md text-primary">420 kcal</p>
+</div>
+</div>
+<!-- Log Item 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 flex items-center gap-4 shadow-sm border border-surface-container">
+<div class="w-14 h-14 rounded-lg overflow-hidden bg-surface-container flex-shrink-0">
+<img alt="Lunch: Salmon Salad" class="w-full h-full object-cover" data-alt="A beautifully plated gourmet salad featuring pan-seared salmon over a bed of dark leafy greens, vibrant cherry tomatoes, and cucumber slices. The visual style is crisp and professional, using soft natural light to highlight the fresh textures. The composition follows a modern culinary aesthetic, fitting for a premium health and nutrition tracking application." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCt0b-cOzmX7y9pKyB8kllrparbFbTheTDGKL177vl3D8rz7uYA_betghOZ_RVQaDeS-G0Lz45wj_54T2gOhDExgUfIPpSrJXHiO9UMyVX7Di5l-9sIRw3ZaAEQQxxIYJfQg__EXaRytEOJfEVwclKJ5j1dpgTN0Y9MzuIk7UNX6qxd3wj7kQgGCW63YfhdpLzQmuKkCip2P73MxRlN19rGHbP2JnvVRkixtsjhbh4-BaDzW7UvTvN188840mCvvyUtEmKUCwTQ90KG"/>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between items-start">
+<h3 class="font-label-md text-label-md text-on-surface">Lunch</h3>
+<span class="font-label-sm text-label-sm text-secondary">01:15 PM</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">Grilled Salmon Salad</p>
+</div>
+<div class="text-right">
+<p class="font-label-md text-label-md text-primary">580 kcal</p>
+</div>
+</div>
+<!-- Log Item 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 flex items-center gap-4 shadow-sm border border-surface-container">
+<div class="w-14 h-14 rounded-lg overflow-hidden bg-surface-container flex-shrink-0">
+<img alt="Snack: Greek Yogurt" class="w-full h-full object-cover" data-alt="A clean, top-down view of a small bowl filled with thick, white Greek yogurt topped with a handful of fresh blueberries and a drizzle of honey. The lighting is soft and even, creating a calm and clinical yet appetizing look. The background is a light neutral surface, reinforcing the soft minimalist design system of the nutrition app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRqW3sbRmcXGzlB3RbZWg1wqNVoXDnw8DZeuf1i31O_L3BgPzOgLAVZejjNQxOmtDBbkiEZMktLr1y49Uikl8LNWvpNmHirwR_5_SQhOJmnsmfbbsddqImV_6ydBjKWrYFMjSfQ2ExmEbRYTHcrfTwygH7d2waXf2BNwLSRiu_HCC5yE8xLc_jiU0LnqrAFHO_Z05kYF_W94_sQZ3v7-khT7_V9_FNaLPPABj3uOxBwfVxb8AsImD7WwxyuSAQQFSARGjuKVICa2Mc"/>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between items-start">
+<h3 class="font-label-md text-label-md text-on-surface">Snack</h3>
+<span class="font-label-sm text-label-sm text-secondary">04:00 PM</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">Greek Yogurt with Berries</p>
+</div>
+<div class="text-right">
+<p class="font-label-md text-label-md text-primary">185 kcal</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 dark:bg-surface-dim/90 backdrop-blur-lg shadow-[0_-4px_12px_rgba(52,73,94,0.08)]">
+<div class="flex justify-around items-center h-20 px-2 w-full">
+<!-- Dashboard (Active) -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-3 py-1 active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="font-label-sm text-label-sm">Dashboard</span>
+</a>
+<!-- Log -->
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-colors active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="add_box">add_box</span>
+<span class="font-label-sm text-label-sm">Log</span>
+</a>
+<!-- AI Camera -->
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-colors active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="photo_camera">photo_camera</span>
+<span class="font-label-sm text-label-sm">AI Camera</span>
+</a>
+<!-- Chat -->
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-colors active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="forum">forum</span>
+<span class="font-label-sm text-label-sm">Chat</span>
+</a>
+<!-- History -->
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-colors active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-label-sm text-label-sm">History</span>
+</a>
+</div>
+</nav>
+</body></html>

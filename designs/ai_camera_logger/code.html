@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-fixed-variant": "#34495e",
+                    "outline": "#6c7b6d",
+                    "surface-container": "#eceeef",
+                    "on-primary-fixed": "#00210c",
+                    "primary-fixed-dim": "#4ae183",
+                    "surface-variant": "#e1e3e4",
+                    "secondary-fixed-dim": "#b3c9e2",
+                    "surface-bright": "#f8fafb",
+                    "surface-container-highest": "#e1e3e4",
+                    "surface-container-high": "#e6e8e9",
+                    "on-tertiary": "#ffffff",
+                    "surface-tint": "#006d37",
+                    "tertiary-fixed-dim": "#bacac3",
+                    "tertiary-container": "#a7b6af",
+                    "primary-fixed": "#6bfe9c",
+                    "surface": "#f8fafb",
+                    "surface-dim": "#d8dadb",
+                    "on-secondary-container": "#50657b",
+                    "on-secondary-fixed": "#051d30",
+                    "surface-container-low": "#f2f4f5",
+                    "outline-variant": "#bbcbbb",
+                    "error": "#ba1a1a",
+                    "primary-container": "#2ecc71",
+                    "on-surface": "#191c1d",
+                    "secondary": "#4b6076",
+                    "on-surface-variant": "#3d4a3e",
+                    "on-primary": "#ffffff",
+                    "inverse-on-surface": "#eff1f2",
+                    "secondary-fixed": "#cfe5ff",
+                    "secondary-container": "#cce2fc",
+                    "on-primary-fixed-variant": "#005228",
+                    "on-secondary": "#ffffff",
+                    "inverse-primary": "#4ae183",
+                    "background": "#f8fafb",
+                    "on-error": "#ffffff",
+                    "on-tertiary-fixed-variant": "#3c4a44",
+                    "primary": "#006d37",
+                    "on-primary-container": "#005027",
+                    "surface-container-lowest": "#ffffff",
+                    "inverse-surface": "#2e3132",
+                    "on-background": "#191c1d",
+                    "tertiary-fixed": "#d6e6de",
+                    "tertiary": "#53625c",
+                    "on-tertiary-container": "#3a4842",
+                    "error-container": "#ffdad6",
+                    "on-tertiary-fixed": "#111e1a",
+                    "on-error-container": "#93000a"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "1.5rem",
+                    "stack-sm": "0.5rem",
+                    "stack-lg": "2rem",
+                    "margin-mobile": "1rem",
+                    "stack-md": "1rem",
+                    "margin-desktop": "2.5rem",
+                    "container-max": "1200px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-md": ["Manrope"],
+                    "headline-lg": ["Manrope"],
+                    "label-md": ["Inter"],
+                    "headline-xl": ["Manrope"],
+                    "body-sm": ["Inter"],
+                    "headline-lg-mobile": ["Manrope"]
+            },
+            "fontSize": {
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "label-md": ["14px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                    "headline-xl": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .viewfinder-overlay {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, transparent 20%, transparent 80%, rgba(0,0,0,0.6) 100%);
+        }
+        .scan-region {
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.4);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body-md overflow-hidden h-screen w-screen">
+<!-- CAMERA VIEWFINDER CANVAS -->
+<div class="relative h-full w-full bg-black overflow-hidden">
+<!-- Mock Viewfinder Background -->
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-80" data-alt="A detailed close-up of a nutritional facts label on the back of a sleek, modern food package. The lighting is soft and clinical, highlighting the text and grid lines of the label clearly. The overall aesthetic is professional and health-oriented, featuring a clean white packaging background with crisp black typography. The mood is focused and precise, suggesting a high-tech wellness tracking experience." src="https://lh3.googleusercontent.com/aida-public/AB6AXuADeUxiYXSjHltiD4fMNr1J7-lQhwIqSaZl0jvetL0-IPV4Y_gMKr7sd5StUweW7S2ngCqAyzUJWBUnseyefZt0JD-yDQAapgFOddKhZ4TDF008T_YTZb3Yj_1_fr9BWg-OBiUQwM378Ya3lDhGFy1D_DH5XB9duWALG5jbGIE0nWgEXEt0yfImgHAxSBlmUZ8HEyoWR3vRXJFkpF6xp2SzKxL6-2qsGY5TMWu9Et8_a1nLy3SNaMpyjCzPXyQjnRGEWAp_EJqkW0Xz"/>
+</div>
+<!-- TOP BAR UI -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-gutter h-20 bg-gradient-to-b from-black/60 to-transparent">
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-md text-white active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+<div class="flex bg-black/40 backdrop-blur-xl rounded-full p-1 border border-white/10">
+<button class="px-5 py-2 rounded-full font-label-md text-label-md transition-colors bg-primary-container text-on-primary-container">
+                    Scan Label
+                </button>
+<button class="px-5 py-2 rounded-full font-label-md text-label-md transition-colors text-white hover:bg-white/10">
+                    Scan Meal
+                </button>
+</div>
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-md text-white active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="flash_on">flash_on</span>
+</button>
+</header>
+<!-- SCANNING GUIDES OVERLAY -->
+<div class="absolute inset-0 z-10 flex flex-col items-center justify-center viewfinder-overlay pointer-events-none">
+<div class="w-72 h-96 border-2 border-primary-container/50 rounded-2xl relative scan-region">
+<!-- Corner Brackets -->
+<div class="absolute -top-1 -left-1 w-8 h-8 border-t-4 border-l-4 border-primary-container rounded-tl-xl"></div>
+<div class="absolute -top-1 -right-1 w-8 h-8 border-t-4 border-r-4 border-primary-container rounded-tr-xl"></div>
+<div class="absolute -bottom-1 -left-1 w-8 h-8 border-b-4 border-l-4 border-primary-container rounded-bl-xl"></div>
+<div class="absolute -bottom-1 -right-1 w-8 h-8 border-b-4 border-r-4 border-primary-container rounded-br-xl"></div>
+<!-- Scanning Line -->
+<div class="absolute top-0 left-0 w-full h-0.5 bg-primary-container/80 shadow-[0_0_15px_rgba(46,204,113,0.8)] animate-pulse"></div>
+</div>
+<div class="mt-8 px-6 py-3 bg-black/50 backdrop-blur-md rounded-full border border-white/10">
+<p class="text-white font-label-md text-label-md flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[18px]" data-icon="info">info</span>
+                    Point at a nutritional label
+                </p>
+</div>
+</div>
+<!-- BOTTOM CONTROLS UI -->
+<footer class="fixed bottom-0 w-full z-50 px-gutter pb-12 pt-8 bg-gradient-to-t from-black/80 to-transparent">
+<div class="flex items-center justify-between max-w-sm mx-auto">
+<!-- Gallery Button -->
+<button class="flex flex-col items-center gap-1 text-white group active:scale-90 transition-transform">
+<div class="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center group-hover:bg-white/20 transition-colors">
+<span class="material-symbols-outlined" data-icon="photo_library">photo_library</span>
+</div>
+<span class="font-label-sm text-label-sm">Gallery</span>
+</button>
+<!-- Main Capture Button -->
+<div class="relative flex items-center justify-center">
+<div class="absolute w-24 h-24 rounded-full border-4 border-primary-container/30"></div>
+<button class="w-20 h-20 rounded-full bg-white p-1 shadow-lg active:scale-90 transition-transform flex items-center justify-center">
+<div class="w-full h-full rounded-full border-2 border-primary-container/20 flex items-center justify-center">
+<div class="w-16 h-16 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined text-[32px]" data-icon="camera" data-weight="fill">camera</span>
+</div>
+</div>
+</button>
+</div>
+<!-- History/Recent Button -->
+<button class="flex flex-col items-center gap-1 text-white group active:scale-90 transition-transform">
+<div class="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center group-hover:bg-white/20 transition-colors overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A small circular thumbnail of a colorful salad in a ceramic bowl, representing a recently logged healthy meal. The photo has bright, natural lighting and emphasizes fresh greens and vibrant vegetables, aligning with the clean, wellness-focused design system." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLWZKzMes5V1uSewVC4AmaPuu7TXtvdnUXUKHBkbUs8ZueOTMbjcTI8AWbJYx_1I6TNHPbKVwJznozH0loplmwSSiY6XuNguX6A3ynXO1wNaUKWvub3AvqtjNicnYo-_cMo2g-xVMkap1FpqOhclHE5nIY1skS6LUTkfRHcsXtDqVPyUaSz9oPjaMQ--8GpKhRW6Lk6wIJqDDKNjrK5tGOpxBlZfHQekhkkcr-No2HZyogvHd3PqD68nJgxMQis9PpuPnVKw73sGMI"/>
+</div>
+<span class="font-label-sm text-label-sm">Log</span>
+</button>
+</div>
+<!-- Mode Selector Hint -->
+<div class="mt-8 flex justify-center gap-8 overflow-hidden pointer-events-none opacity-40">
+<span class="text-white font-label-md text-label-md whitespace-nowrap">Barcode</span>
+<span class="text-primary-container font-label-md text-label-md whitespace-nowrap underline underline-offset-8">Label</span>
+<span class="text-white font-label-md text-label-md whitespace-nowrap">Meal</span>
+<span class="text-white font-label-md text-label-md whitespace-nowrap">Voice</span>
+</div>
+</footer>
+<!-- SHARED COMPONENT: BOTTOM NAVBAR (Hidden on Camera screen as per suppression rules) -->
+<!-- Note: Navigation shell is suppressed for focused task/camera mode -->
+</div>
+<!-- AI DETECTION TOAST (Floating UI) -->
+<div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-xs transition-all">
+<div class="bg-surface/90 dark:bg-surface-dim/90 backdrop-blur-xl p-4 rounded-2xl shadow-lg border border-primary-container/20 flex items-center gap-4">
+<div class="w-10 h-10 rounded-xl bg-primary-container/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<div class="flex-1">
+<p class="font-label-md text-label-md text-on-surface">Auto-detecting...</p>
+<p class="font-body-sm text-body-sm text-secondary">Hold steady for label scan</p>
+</div>
+</div>
+</div>
+</body></html>

@@ -3,19 +3,23 @@ import { Icon } from './Icon';
 import { NavSlotTarget } from './NavSlot';
 
 const tabs = [
-  { id: '/', icon: 'restaurant', label: 'Today' },
-  { id: '/settings', icon: 'settings', label: 'Settings' },
+  { id: '/', icon: 'dashboard', label: 'Dashboard' },
+  { id: '/log', icon: 'add_box', label: 'Log' },
+
+  { id: '/chat', icon: 'forum', label: 'Chat' },
+  { id: '/history', icon: 'history', label: 'History' },
 ];
 
 export function BottomNav() {
   const { path, route } = useLocation();
+  const activePath = path === '/settings' ? '/history' : path;
 
   return (
     <div class="fixed bottom-0 left-0 right-0 z-50 flex flex-col items-center pointer-events-none pb-safe">
       <NavSlotTarget />
       <nav class="nav-island pointer-events-auto mx-4 mb-2 px-2 py-1.5 flex items-center justify-around gap-1 max-w-[400px] w-full">
         {tabs.map((tab) => {
-          const isActive = path === tab.id;
+          const isActive = activePath === tab.id;
           return (
             <button
               key={tab.id}

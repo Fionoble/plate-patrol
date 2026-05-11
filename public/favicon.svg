@@ -1,4 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="6" fill="#0f1b2d"/>
-  <text x="16" y="24" text-anchor="middle" font-size="22" fill="#60a5fa">🍎</text>
+
+  <!-- mint shield -->
+  <path d="M16 6.8 23 10.2v6.1c0 5-3.6 8.2-7 9.4-3.4-1.2-7-4.4-7-9.4v-6.1L16 6.8Z" fill="#2ecc71"/>
+  <path d="M16 6.8 23 10.2v6.1c0 5-3.6 8.2-7 9.4-3.4-1.2-7-4.4-7-9.4v-6.1L16 6.8Z" fill="none" stroke="#4ae183" stroke-width="1.2"/>
+
+  <!-- inner circle + check -->
+  <circle cx="16" cy="16.2" r="6" fill="none" stroke="#0f1b2d" stroke-width="2" opacity="0.85"/>
+  <path d="M13.4 16.2l1.7 1.8 3.7-4.2" fill="none" stroke="#4ae183" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

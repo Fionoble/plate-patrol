@@ -9,15 +9,15 @@ export default defineConfig({
     port: 1338,
   },
   plugins: [
-    preact(),
+    preact({ devToolsEnabled: false }),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icon-192.png', 'icon-512.png'],
       manifest: {
-        name: 'Nutrition Tracker',
-        short_name: 'Nutrition',
-        description: 'AI-powered nutrition tracking and meal logging',
+        name: 'Plate Patrol',
+        short_name: 'Plate Patrol',
+        description: 'Plate Patrol helps you log meals and stay on track—with AI support.',
         theme_color: '#0f1b2d',
         background_color: '#0f1b2d',
         display: 'standalone',

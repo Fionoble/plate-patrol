@@ -88,6 +88,19 @@ export function useNutrition(date: string) {
     if (mealToSave) await db.saveMealLog(mealToSave);
   }, [date]);
 
+  const updateFoodInMeal = useCallback(async (mealType: MealLog['meal'], foodId: string, updated: FoodEntry) => {
+    let mealToSave: MealLog | null = null;
+    setMeals((prev) => {
+      const existing = prev.find((m) => m.meal === mealType);
+      if (!existing) return prev;
+      const updatedEntries = existing.entries.map((e) => (e.id === foodId ? { ...updated, id: foodId } : e));
+      const updatedMeal: MealLog = { ...existing, entries: updatedEntries };
+      mealToSave = updatedMeal;
+      return prev.map((m) => (m.id === updatedMeal.id ? updatedMeal : m));
+    });
+    if (mealToSave) await db.saveMealLog(mealToSave);
+  }, []);
+
   const removeFoodFromMeal = useCallback(async (mealType: MealLog['meal'], foodId: string) => {
     let mealToSave: MealLog | null = null;
     let mealToDelete: string | null = null;
@@ -113,7 +126,7 @@ export function useNutrition(date: string) {
     setGoals(newGoals);
   }, [date]);
 
-  return { meals, goals, totals, loading, addFoodToMeal, removeFoodFromMeal, updateGoals };
+  return { meals, goals, totals, loading, addFoodToMeal, updateFoodInMeal, removeFoodFromMeal, updateGoals };
 }
 
 export interface RecentFoodItem {

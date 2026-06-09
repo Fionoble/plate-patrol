@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, useMemo } from 'preact/hooks';
+import { useState, useCallback, useRef, useEffect } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import { Icon } from '../components/Icon';
 import { NavSlot } from '../components/NavSlot';
@@ -1034,6 +1034,119 @@ function AddFoodModal({ mealType, initialTab, onAdd, onAddMultiple, onClose, rec
   );
 }
 
+// Edit a single logged food entry
+function EditFoodModal({ entry, mealLabel, onSave, onDelete, onClose }: {
+  entry: FoodEntry;
+  mealLabel: string;
+  onSave: (food: FoodEntry) => void;
+  onDelete: () => void;
+  onClose: () => void;
+}) {
+  const [name, setName] = useState(entry.name);
+  const [calories, setCalories] = useState(String(entry.calories));
+  const [protein, setProtein] = useState(String(entry.protein));
+  const [carbs, setCarbs] = useState(String(entry.carbs));
+  const [fats, setFats] = useState(String(entry.fats));
+  const [servingSize, setServingSize] = useState(String(entry.servingSize));
+  const [servingUnit, setServingUnit] = useState(entry.servingUnit);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const handleSave = () => {
+    if (!name.trim()) return;
+    onSave({
+      ...entry,
+      name: name.trim(),
+      calories: Math.round(Number(calories) || 0),
+      protein: Math.round(Number(protein) || 0),
+      carbs: Math.round(Number(carbs) || 0),
+      fats: Math.round(Number(fats) || 0),
+      servingSize: Number(servingSize) || 1,
+      servingUnit: servingUnit || 'serving',
+    });
+  };
+
+  const inputClass = 'w-full bg-surface-dark border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-primary/50 focus:ring-1 focus:ring-primary/50';
+
+  return (
+    <div class="fixed inset-0 z-[100] flex items-end justify-center">
+      <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div class="relative w-full max-w-[430px] bg-bg-dark border-t border-white/10 rounded-t-2xl p-5 pb-8 animate-slide-up max-h-[85vh] overflow-y-auto no-scrollbar">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mb-4" />
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-white">Edit Food</h3>
+            <p class="text-xs text-slate-400 mt-0.5">in {mealLabel}</p>
+          </div>
+          {entry.source === 'ai' && <Icon name="auto_awesome" class="text-primary text-lg" />}
+          {entry.source === 'scan' && <Icon name="qr_code" class="text-blue-400 text-lg" />}
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">Food Name</label>
+            <input type="text" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} class={inputClass} />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">Calories</label>
+            <input type="number" value={calories} onInput={(e) => setCalories((e.target as HTMLInputElement).value)} placeholder="kcal" class={inputClass} />
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">Protein</label>
+              <input type="number" value={protein} onInput={(e) => setProtein((e.target as HTMLInputElement).value)} placeholder="g" class={`${inputClass} text-center`} />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">Carbs</label>
+              <input type="number" value={carbs} onInput={(e) => setCarbs((e.target as HTMLInputElement).value)} placeholder="g" class={`${inputClass} text-center`} />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">Fats</label>
+              <input type="number" value={fats} onInput={(e) => setFats((e.target as HTMLInputElement).value)} placeholder="g" class={`${inputClass} text-center`} />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">Serving Size</label>
+              <input type="number" value={servingSize} onInput={(e) => setServingSize((e.target as HTMLInputElement).value)} class={`${inputClass} text-center`} />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">Unit</label>
+              <input type="text" value={servingUnit} onInput={(e) => setServingUnit((e.target as HTMLInputElement).value)} placeholder="serving, g, oz..." class={`${inputClass} text-center`} />
+            </div>
+          </div>
+        </div>
+
+        <button
+          onClick={handleSave}
+          disabled={!name.trim()}
+          class="w-full py-3 rounded-xl bg-primary text-bg-dark font-bold text-sm mt-5 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Save Changes
+        </button>
+
+        {confirmDelete ? (
+          <div class="mt-3 flex gap-3">
+            <button onClick={() => setConfirmDelete(false)} class="flex-1 py-3 rounded-xl bg-surface-dark text-slate-300 font-semibold text-sm">
+              Cancel
+            </button>
+            <button onClick={onDelete} class="flex-1 py-3 rounded-xl bg-red-500 text-white font-bold text-sm">
+              Delete Food
+            </button>
+          </div>
+        ) : (
+          <button
+            onClick={() => setConfirmDelete(true)}
+            class="w-full py-3 rounded-xl text-red-400 font-semibold text-sm mt-3 flex items-center justify-center gap-2 hover:bg-red-500/10 transition-colors"
+          >
+            <Icon name="delete" class="text-lg" />
+            Remove from {mealLabel}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // Goals editor modal
 function GoalsModal({ goals, onSave, onClose, profile }: {
   goals: NutritionGoals;
@@ -1154,11 +1267,11 @@ function GoalsModal({ goals, onSave, onClose, profile }: {
 }
 
 // Meal Section Component
-function MealSection({ config, entries, onAddFood, onRemoveFood, onToggleStar, isStarred }: {
+function MealSection({ config, entries, onAddFood, onEditFood, onToggleStar, isStarred }: {
   config: { type: MealType; label: string; icon: string };
   entries: FoodEntry[];
   onAddFood: () => void;
-  onRemoveFood: (foodId: string) => void;
+  onEditFood: (food: FoodEntry) => void;
   onToggleStar: (food: FoodEntry) => void;
   isStarred: (name: string) => boolean;
 }) {
@@ -1201,7 +1314,10 @@ function MealSection({ config, entries, onAddFood, onRemoveFood, onToggleStar, i
                   class={`text-base ${isStarred(entry.name) ? 'text-amber-400' : 'text-slate-600'}`}
                 />
               </button>
-              <div class="flex-1 min-w-0">
+              <button
+                onClick={() => onEditFood(entry)}
+                class="flex-1 min-w-0 text-left"
+              >
                 <div class="flex items-center gap-2">
                   <span class="text-sm text-white truncate">{entry.name}</span>
                   {entry.source === 'ai' && <Icon name="auto_awesome" class="text-primary text-xs" />}
@@ -1212,16 +1328,14 @@ function MealSection({ config, entries, onAddFood, onRemoveFood, onToggleStar, i
                   <span>C: {entry.carbs}g</span>
                   <span>F: {entry.fats}g</span>
                 </div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
+              </button>
+              <button
+                onClick={() => onEditFood(entry)}
+                class="flex items-center gap-1.5 shrink-0 pl-2 py-1 rounded-lg hover:bg-white/5 transition-colors"
+              >
                 <span class="text-sm font-medium text-slate-300">{entry.calories} cal</span>
-                <button
-                  onClick={() => onRemoveFood(entry.id)}
-                  class="w-7 h-7 flex items-center justify-center rounded-full bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
-                >
-                  <Icon name="close" class="text-sm" />
-                </button>
-              </div>
+                <Icon name="edit" class="text-slate-500 text-sm" />
+              </button>
             </div>
           ))}
           <button
@@ -1548,32 +1662,19 @@ function formatTime(ts: number): string {
 
 export function Nutrition({ profile, mode = 'dashboard' }: NutritionProps) {
   const [date, setDate] = useState(getLocalDate());
-  const { meals, goals, totals, loading, addFoodToMeal, removeFoodFromMeal, updateGoals } = useNutrition(date);
+  const { meals, goals, totals, loading, addFoodToMeal, updateFoodInMeal, removeFoodFromMeal, updateGoals } = useNutrition(date);
   const { recentFoods, starredFoods, toggleStar, isStarred, reload: reloadRecent } = useRecentFoods();
   const [addingMeal, setAddingMeal] = useState<MealType | null>(null);
   const [addingMealTab, setAddingMealTab] = useState<AddFoodTab | undefined>(undefined);
+  const [editingEntry, setEditingEntry] = useState<{ meal: MealType; food: FoodEntry } | null>(null);
   const [showGoals, setShowGoals] = useState(false);
   const { route } = useLocation();
   const todayStr = getLocalDate();
-  const yesterdayStr = shiftDate(todayStr, -1);
-  const twoDaysAgoStr = shiftDate(todayStr, -2);
   const isToday = date === todayStr;
 
   const showDashboard = mode === 'dashboard';
   const showLog = mode === 'log';
-  const showAICamera = false;
   const showChat = mode === 'chat';
-
-  const [logSelectedMeal, setLogSelectedMeal] = useState<MealType>('breakfast');
-  const [logSearch, setLogSearch] = useState('');
-
-  const recentDashboardLogs = useMemo(() => {
-    const mealsWithEntries = meals.filter((m) => m.entries.length > 0);
-    return mealsWithEntries
-      .slice()
-      .sort((a, b) => b.timestamp - a.timestamp)
-      .slice(0, 3);
-  }, [meals]);
 
   const handleAddFood = useCallback((food: FoodEntry) => {
     if (!addingMeal) return;
@@ -1610,15 +1711,6 @@ export function Nutrition({ profile, mode = 'dashboard' }: NutritionProps) {
       </div>
     );
   }
-
-  const selectedMealEntries = getMealEntries(logSelectedMeal);
-  const selectedMealCalories = selectedMealEntries.reduce((sum, e) => sum + e.calories, 0);
-  const selectedMealProtein = selectedMealEntries.reduce((sum, e) => sum + e.protein, 0);
-  const selectedMealCarbs = selectedMealEntries.reduce((sum, e) => sum + e.carbs, 0);
-  const selectedMealFats = selectedMealEntries.reduce((sum, e) => sum + e.fats, 0);
-  const selectedMealFirst = selectedMealEntries[0];
-  const selectedMealConfig = MEAL_CONFIG.find((m) => m.type === logSelectedMeal);
-  const selectedMealLabel = selectedMealConfig?.label || logSelectedMeal;
 
   return (
     <main class={showChat ? 'flex-1 flex flex-col overflow-hidden no-scrollbar' : 'flex-1 overflow-y-auto no-scrollbar pb-40'}>
@@ -1696,58 +1788,6 @@ export function Nutrition({ profile, mode = 'dashboard' }: NutritionProps) {
         )}
       </div>
 
-      {(showLog || showAICamera) && (
-        <div class="px-5 pt-3 pb-2">
-          <div class="space-y-3">
-            <div class="flex gap-2 items-center">
-              <div class="relative flex-1">
-                <Icon name="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg" />
-                <input
-                  type="text"
-                  value={logSearch}
-                  onInput={(e) => setLogSearch((e.target as HTMLInputElement).value)}
-                  placeholder="Search food items..."
-                  class="w-full pl-10 pr-3 py-2.5 bg-surface-dark border border-white/5 rounded-xl text-sm text-white placeholder-slate-500 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
-                />
-              </div>
-              <button
-                onClick={() => {
-                  setAddingMealTab('scan');
-                  setAddingMeal(logSelectedMeal);
-                }}
-                class="w-11 h-11 rounded-xl bg-surface-dark border border-white/5 flex items-center justify-center active:scale-95 transition-transform"
-                title="Scan"
-              >
-                <Icon name="qr_code_scanner" class="text-primary text-2xl" />
-              </button>
-            </div>
-
-            <div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
-              {[
-                { id: todayStr, label: 'Today' },
-                { id: yesterdayStr, label: 'Yesterday' },
-                { id: twoDaysAgoStr, label: 'Oct 24' },
-              ].map((d) => {
-                const active = date === d.id;
-                return (
-                  <button
-                    key={d.id}
-                    onClick={() => setDate(d.id)}
-                    class={`flex-none px-4 py-2 rounded-full font-semibold text-[12px] transition-colors active:scale-95 ${
-                      active
-                        ? 'bg-primary-container text-on-primary-container'
-                        : 'bg-surface-dark text-slate-400 border border-white/5'
-                    }`}
-                  >
-                    {d.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
       {showDashboard && (
         <div class="px-5 relative flex justify-center" style={{ height: '220px' }}>
           <CalorieRing consumed={totals.calories} goal={goals.calories} />
@@ -1767,63 +1807,30 @@ export function Nutrition({ profile, mode = 'dashboard' }: NutritionProps) {
       {showDashboard && (
         <div class="px-5 space-y-3">
           <div class="flex items-center justify-between mb-1">
-            <h3 class="text-lg font-bold text-white">Recent Logs</h3>
+            <h3 class="text-lg font-bold text-white">{isToday ? "Today's Meals" : `${formatDisplayDate(date)}'s Meals`}</h3>
             <button
               onClick={() => route('/history')}
               class="text-xs font-semibold text-primary hover:opacity-90 transition-opacity"
             >
-              View all
+              History
             </button>
           </div>
 
           <div class="space-y-3">
-            {recentDashboardLogs.length === 0 ? (
-              <div class="bg-surface-dark rounded-xl border border-white/5 p-4 text-center">
-                <Icon name="history" class="text-4xl text-slate-600 mb-2" />
-                <p class="text-slate-300 text-sm">No logs yet</p>
-                <p class="text-slate-500 text-xs mt-1">Add a meal to start tracking.</p>
-              </div>
-            ) : (
-              recentDashboardLogs.map((meal) => {
-                const config = MEAL_CONFIG.find((c) => c.type === meal.meal);
-                const icon = config?.icon || 'restaurant';
-                const label = config?.label || meal.meal;
-                const kcal = meal.entries.reduce((s, e) => s + e.calories, 0);
-                const first = meal.entries[0];
-                const extra = meal.entries.length - 1;
-                const summary = extra <= 0 ? first?.name : `${first?.name} + ${extra} more`;
-
-                return (
-                  <button
-                    key={meal.id}
-                    onClick={() => {
-                      setAddingMealTab('recent');
-                      setAddingMeal(meal.meal);
-                    }}
-                    class="w-full bg-surface-dark rounded-xl border border-white/5 p-4 flex items-center gap-3 hover:border-primary/30 transition-colors active:scale-[0.99]"
-                  >
-                    <div class="w-12 h-12 rounded-lg bg-surface-darker flex items-center justify-center shrink-0">
-                      <Icon name={icon} class="text-primary" />
-                    </div>
-                    <div class="flex-1 min-w-0 text-left">
-                      <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                          <div class="flex items-center gap-2">
-                            <span class="text-sm font-semibold text-white truncate">{label}</span>
-                            <span class="text-[10px] text-slate-400 whitespace-nowrap">{formatTime(meal.timestamp)}</span>
-                          </div>
-                          <div class="text-[10px] text-slate-400 mt-1 truncate">{summary}</div>
-                        </div>
-                        <div class="shrink-0 text-right">
-                          <div class="text-sm font-semibold text-white">{kcal} cal</div>
-                          <div class="text-[10px] text-slate-500 mt-1">Tap to edit</div>
-                        </div>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })
-            )}
+            {MEAL_CONFIG.map((config) => (
+              <MealSection
+                key={config.type}
+                config={config}
+                entries={getMealEntries(config.type)}
+                onAddFood={() => {
+                  setAddingMealTab(undefined);
+                  setAddingMeal(config.type);
+                }}
+                onEditFood={(food) => setEditingEntry({ meal: config.type, food })}
+                onToggleStar={(food) => toggleStar(food)}
+                isStarred={isStarred}
+              />
+            ))}
           </div>
 
           <button
@@ -1836,91 +1843,37 @@ export function Nutrition({ profile, mode = 'dashboard' }: NutritionProps) {
         </div>
       )}
 
-      {(showLog || showAICamera) && (
+      {showLog && (
         <div class="px-5 mb-6">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-lg font-bold text-white">Meal Time</h3>
-            <span class="text-xs text-primary font-medium">{totals.calories} cal total</span>
-          </div>
+          <p class="text-sm text-slate-400 mb-3">Pick a meal to add food to. You can search recents, enter it manually, scan a barcode or label, or describe it to AI.</p>
           <div class="grid grid-cols-2 gap-3">
-            {MEAL_CONFIG.map((config) => (
-              <button
-                key={config.type}
-                onClick={() => {
-                  setLogSelectedMeal(config.type);
-                  setAddingMealTab('recent');
-                  setAddingMeal(config.type);
-                }}
-                class="bg-surface-dark rounded-xl border border-white/5 p-4 h-28 flex flex-col justify-between active:scale-95 transition-transform"
-              >
-                <div class="w-10 h-10 rounded-lg bg-surface-darker flex items-center justify-center">
-                  <Icon name={config.icon} class="text-primary text-xl" />
-                </div>
-                <div class="text-left">
-                  <div class="text-sm font-semibold text-white">{config.label}</div>
-                  <div class="text-[10px] text-slate-400">
-                    {showAICamera ? 'Scan label' : 'Add food'}
+            {MEAL_CONFIG.map((config) => {
+              const mealEntries = getMealEntries(config.type);
+              const mealCals = mealEntries.reduce((s, e) => s + e.calories, 0);
+              return (
+                <button
+                  key={config.type}
+                  onClick={() => {
+                    setAddingMealTab(undefined);
+                    setAddingMeal(config.type);
+                  }}
+                  class="bg-surface-dark rounded-xl border border-white/5 p-4 h-28 flex flex-col justify-between active:scale-95 transition-transform hover:border-primary/30"
+                >
+                  <div class="flex items-center justify-between w-full">
+                    <div class="w-10 h-10 rounded-lg bg-surface-darker flex items-center justify-center">
+                      <Icon name={config.icon} class="text-primary text-xl" />
+                    </div>
+                    <Icon name="add" class="text-primary text-xl" />
                   </div>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {(showLog || showAICamera) && (
-        <div class="px-5 mb-6">
-          <div class="bg-surface-dark rounded-xl p-4 border border-white/5">
-            <div class="flex justify-between items-start mb-4">
-              <div>
-                <h3 class="text-lg font-bold text-white">{selectedMealFirst ? selectedMealFirst.name : `${selectedMealLabel}`}</h3>
-                <p class="text-[10px] text-slate-400 mt-1">
-                  {selectedMealEntries.length === 0
-                    ? 'No items yet'
-                    : selectedMealEntries.length === 1
-                      ? '1 item'
-                      : `${selectedMealEntries.length} items`}
-                </p>
-              </div>
-              <div class="bg-primary/15 px-3 py-1 rounded-lg">
-                <span class="text-lg font-bold text-white">{selectedMealCalories}</span>
-                <div class="text-[10px] font-semibold text-primary uppercase">kcal</div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-3 border-t border-white/5 pt-4">
-              <div class="text-center">
-                <div class="w-full bg-surface-darker h-1.5 rounded-full mb-2 overflow-hidden">
-                  <div class="h-full bg-primary rounded-full" style={{ width: `${Math.min((selectedMealProtein / Math.max(goals.protein, 1)) * 100, 100)}%` }} />
-                </div>
-                <div class="text-sm font-semibold text-white">{Math.round(selectedMealProtein)}g</div>
-                <div class="text-[10px] text-slate-400">Protein</div>
-              </div>
-              <div class="text-center">
-                <div class="w-full bg-surface-darker h-1.5 rounded-full mb-2 overflow-hidden">
-                  <div class="h-full bg-[#fbbf24] rounded-full" style={{ width: `${Math.min((selectedMealCarbs / Math.max(goals.carbs, 1)) * 100, 100)}%` }} />
-                </div>
-                <div class="text-sm font-semibold text-white">{Math.round(selectedMealCarbs)}g</div>
-                <div class="text-[10px] text-slate-400">Carbs</div>
-              </div>
-              <div class="text-center">
-                <div class="w-full bg-surface-darker h-1.5 rounded-full mb-2 overflow-hidden">
-                  <div class="h-full bg-[#f87171] rounded-full" style={{ width: `${Math.min((selectedMealFats / Math.max(goals.fats, 1)) * 100, 100)}%` }} />
-                </div>
-                <div class="text-sm font-semibold text-white">{Math.round(selectedMealFats)}g</div>
-                <div class="text-[10px] text-slate-400">Fat</div>
-              </div>
-            </div>
-
-            <button
-              onClick={() => {
-                setAddingMealTab(showAICamera ? 'scan' : 'recent');
-                setAddingMeal(logSelectedMeal);
-              }}
-              class="w-full mt-4 py-4 bg-primary text-bg-dark rounded-xl font-bold active:scale-[0.99] transition-transform"
-            >
-              Confirm & Log Meal
-            </button>
+                  <div class="text-left">
+                    <div class="text-sm font-semibold text-white">{config.label}</div>
+                    <div class="text-[10px] text-slate-400">
+                      {mealEntries.length === 0 ? 'Add food' : `${mealEntries.length} item${mealEntries.length > 1 ? 's' : ''} · ${mealCals} cal`}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -1953,6 +1906,23 @@ export function Nutrition({ profile, mode = 'dashboard' }: NutritionProps) {
           toggleStar={toggleStar}
           isStarred={isStarred}
           reloadRecent={reloadRecent}
+        />
+      )}
+
+      {/* Edit food modal */}
+      {editingEntry && (
+        <EditFoodModal
+          entry={editingEntry.food}
+          mealLabel={MEAL_CONFIG.find((m) => m.type === editingEntry.meal)?.label || editingEntry.meal}
+          onSave={(updated) => {
+            updateFoodInMeal(editingEntry.meal, editingEntry.food.id, updated);
+            setEditingEntry(null);
+          }}
+          onDelete={() => {
+            removeFoodFromMeal(editingEntry.meal, editingEntry.food.id);
+            setEditingEntry(null);
+          }}
+          onClose={() => setEditingEntry(null)}
         />
       )}
 

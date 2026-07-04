@@ -15,9 +15,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icon-192.png', 'icon-512.png'],
       manifest: {
-        name: 'Plate Patrol',
-        short_name: 'Plate Patrol',
-        description: 'Plate Patrol helps you log meals and stay on track—with AI support.',
+        name: 'Provisions',
+        short_name: 'Provisions',
+        description: 'Provisions helps you log meals and stay on track—with AI support.',
         theme_color: '#0f1b2d',
         background_color: '#0f1b2d',
         display: 'standalone',

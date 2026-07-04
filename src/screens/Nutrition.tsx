@@ -1723,7 +1723,7 @@ export function Nutrition({ profile, mode = 'dashboard' }: NutritionProps) {
                 <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/10 bg-surface-darker flex items-center justify-center">
                   <Icon name="account_circle" class="text-primary text-2xl" />
                 </div>
-                <span class="text-lg font-bold text-primary">Plate Patrol</span>
+                <span class="text-lg font-bold text-primary">Provisions</span>
               </div>
             ) : (
               <>

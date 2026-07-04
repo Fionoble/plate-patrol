@@ -1,8 +1,8 @@
-# Plate Patrol
+# Provisions
 
 A meal and nutrition tracker built as a Progressive Web App. Log what you eat, hit your calorie and macro targets, and get AI help estimating nutrition — all from your phone, with your data kept on your device.
 
-> 🌱 **A personal project.** Plate Patrol is just one of a handful of small PWAs I build for myself to help with everyday life — not a commercial product, just my own everyday tools.
+> 🌱 **A personal project.** Provisions is just one of a handful of small PWAs I build for myself to help with everyday life — not a commercial product, just my own everyday tools.
 
 ## Features
 
@@ -44,7 +44,7 @@ pnpm build
 pnpm preview
 ```
 
-## Using Plate Patrol
+## Using Provisions
 
 1. Open **Settings** and add your AI API key (Anthropic or OpenAI) to enable AI estimates, label scanning, and chat
 2. Set your nutrition goals manually, or let AI suggest them from your profile

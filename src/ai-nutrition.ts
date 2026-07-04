@@ -1,7 +1,7 @@
 import type { ChatMessage, FoodEntry, NutritionGoals, UserProfile } from './types';
 
 // Two auth modes: the Republic gateway (keys live server-side, this browser holds
-// only Plate Patrol's revocable app token) or BYOK (guest mode — bring your own key).
+// only Provisions' revocable app token) or BYOK (guest mode — bring your own key).
 const GATEWAY_BASE = 'https://republic-gateway.p-fio-noble.workers.dev';
 
 type AIAuth = { kind: 'gateway'; token: string } | { kind: 'byok'; apiKey: string };

@@ -1,7 +1,7 @@
 import { useState, useRef } from 'preact/hooks';
 import { Icon } from '../components/Icon';
 import type { UserProfile } from '../types';
-import { isAIConfigured, setAIConfig } from '../ai';
+import { isAIConfigured, setAIConfig, isGatewayMode, setGatewayToken as persistGatewayToken, clearGatewayToken } from '../ai';
 import { exportAllData, importAllData } from '../db';
 
 interface SettingsProps {
@@ -20,13 +20,24 @@ export function Settings({ profile, onUpdateProfile }: SettingsProps) {
   const [gender, setGender] = useState<'male' | 'female' | 'other' | undefined>(profile?.gender);
   const [importStatus, setImportStatus] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const aiConfigured = isAIConfigured();
+  const [gatewayToken, setGatewayTokenInput] = useState('');
+  const [gatewayMode, setGatewayMode] = useState(isGatewayMode());
+  const aiConfigured = isAIConfigured() || gatewayMode;
 
   const saveAPIKey = () => {
     if (apiKey.trim()) {
       setAIConfig(apiKey.trim(), provider);
       setShowAPISetup(false);
       setApiKey('');
+    }
+  };
+
+  const saveGatewayToken = () => {
+    if (gatewayToken.trim()) {
+      persistGatewayToken(gatewayToken.trim());
+      setGatewayMode(true);
+      setGatewayTokenInput('');
+      setShowAPISetup(false);
     }
   };
 
@@ -150,7 +161,7 @@ export function Settings({ profile, onUpdateProfile }: SettingsProps) {
               </div>
               <div class="text-left">
                 <p class="font-semibold text-white">AI Setup</p>
-                <p class="text-xs text-slate-400">{aiConfigured ? 'API key configured' : 'Set up your API key'}</p>
+                <p class="text-xs text-slate-400">{gatewayMode ? 'Republic gateway connected' : aiConfigured ? 'API key configured' : 'Set up your API key'}</p>
               </div>
             </div>
             <Icon name={showAPISetup ? 'expand_less' : 'chevron_right'} class="text-slate-500" />
@@ -158,7 +169,27 @@ export function Settings({ profile, onUpdateProfile }: SettingsProps) {
 
           {showAPISetup && (
             <div class="bg-surface-dark rounded-xl p-4 border border-white/5 space-y-4">
-              <p class="text-sm text-slate-300">Connect your AI provider for food recognition, nutrition estimates, and smart suggestions.</p>
+              <div class="space-y-2">
+                <p class="text-sm font-semibold text-white">Republic gateway</p>
+                <p class="text-xs text-slate-400">
+                  Have a Republic app token? Keys stay server-side — this device only stores the revocable token.
+                </p>
+                <input type="password" value={gatewayToken} onInput={(e) => setGatewayTokenInput((e.target as HTMLInputElement).value)}
+                  placeholder="plate app token"
+                  class="w-full bg-bg-dark border border-white/10 rounded-lg px-3 py-2.5 text-white placeholder-slate-500 focus:ring-primary focus:border-primary text-sm" />
+                <button onClick={saveGatewayToken} disabled={!gatewayToken.trim()}
+                  class="w-full py-2.5 bg-primary text-bg-dark rounded-lg font-semibold text-sm disabled:opacity-50 transition-opacity">
+                  Connect Gateway
+                </button>
+                {gatewayMode && (
+                  <button onClick={() => { clearGatewayToken(); setGatewayMode(false); }}
+                    class="w-full py-2 text-red-400 text-sm hover:text-red-300 transition-colors">
+                    Disconnect Gateway
+                  </button>
+                )}
+              </div>
+              <div class="border-t border-white/5" />
+              <p class="text-sm text-slate-300">Or connect your own AI provider key for food recognition, nutrition estimates, and smart suggestions. Your key is stored locally on your device only.</p>
               <div class="flex gap-2">
                 <button onClick={() => setProvider('anthropic')}
                   class={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${provider === 'anthropic' ? 'bg-primary text-bg-dark' : 'bg-white/5 text-slate-300'}`}>Anthropic</button>

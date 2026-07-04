@@ -1,15 +1,52 @@
 import type { ChatMessage, FoodEntry, NutritionGoals, UserProfile } from './types';
 
+// Two auth modes: the Republic gateway (keys live server-side, this browser holds
+// only Plate Patrol's revocable app token) or BYOK (guest mode — bring your own key).
+const GATEWAY_BASE = 'https://republic-gateway.p-fio-noble.workers.dev';
+
+type AIAuth = { kind: 'gateway'; token: string } | { kind: 'byok'; apiKey: string };
+
 interface AIConfig {
-  apiKey: string;
+  auth: AIAuth;
   provider: 'anthropic' | 'openai';
 }
 
 function getConfig(): AIConfig | null {
-  const key = localStorage.getItem('nutrition_ai_key');
   const provider = (localStorage.getItem('nutrition_ai_provider') || 'anthropic') as AIConfig['provider'];
-  if (!key) return null;
-  return { apiKey: key, provider };
+  const token = localStorage.getItem('nutrition_gateway_token');
+  if (token) return { auth: { kind: 'gateway', token }, provider };
+  const key = localStorage.getItem('nutrition_ai_key');
+  if (key) return { auth: { kind: 'byok', apiKey: key }, provider };
+  return null;
+}
+
+function anthropicRequest(auth: AIAuth): { url: string; headers: Record<string, string> } {
+  return {
+    url: auth.kind === 'gateway'
+      ? `${GATEWAY_BASE}/anthropic/v1/messages`
+      : 'https://api.anthropic.com/v1/messages',
+    headers: {
+      'Content-Type': 'application/json',
+      'anthropic-version': '2023-06-01',
+      ...(auth.kind === 'gateway'
+        ? { 'x-proxy-token': auth.token }
+        : { 'x-api-key': auth.apiKey, 'anthropic-dangerous-direct-browser-access': 'true' }),
+    },
+  };
+}
+
+function openaiRequest(auth: AIAuth): { url: string; headers: Record<string, string> } {
+  return {
+    url: auth.kind === 'gateway'
+      ? `${GATEWAY_BASE}/openai/v1/chat/completions`
+      : 'https://api.openai.com/v1/chat/completions',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(auth.kind === 'gateway'
+        ? { 'x-proxy-token': auth.token }
+        : { Authorization: `Bearer ${auth.apiKey}` }),
+    },
+  };
 }
 
 const NUTRITION_SYSTEM_PROMPT = `You are a nutrition analysis AI. When given a food description, estimate the nutritional content.
@@ -150,14 +187,10 @@ export async function estimateNutritionWithImage(
       }
     }
 
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const { url, headers } = anthropicRequest(config.auth);
+    const res = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': config.apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true',
-      },
+      headers,
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
         max_tokens: 1024,
@@ -191,12 +224,10 @@ export async function estimateNutritionWithImage(
       }
     }
 
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    const { url, headers } = openaiRequest(config.auth);
+    const res = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.apiKey}`,
-      },
+      headers,
       body: JSON.stringify({
         model: 'gpt-5-mini',
         messages,
@@ -216,14 +247,10 @@ export async function scanNutritionLabel(imageBase64: string, mediaType: string)
   let responseText: string;
 
   if (config.provider === 'anthropic') {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const { url, headers } = anthropicRequest(config.auth);
+    const res = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': config.apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true',
-      },
+      headers,
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
         max_tokens: 1024,
@@ -244,12 +271,10 @@ export async function scanNutritionLabel(imageBase64: string, mediaType: string)
     const data = await res.json();
     responseText = data?.content?.[0]?.text;
   } else {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    const { url, headers } = openaiRequest(config.auth);
+    const res = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.apiKey}`,
-      },
+      headers,
       body: JSON.stringify({
         model: 'gpt-5-mini',
         messages: [
@@ -298,14 +323,10 @@ async function callAI(systemPrompt: string, userMessage: string): Promise<string
   if (!config) throw new Error('AI not configured');
 
   if (config.provider === 'anthropic') {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const { url, headers } = anthropicRequest(config.auth);
+    const res = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': config.apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true',
-      },
+      headers,
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
         max_tokens: 1024,
@@ -317,12 +338,10 @@ async function callAI(systemPrompt: string, userMessage: string): Promise<string
     const data = await res.json();
     return data.content[0].text;
   } else {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    const { url, headers } = openaiRequest(config.auth);
+    const res = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.apiKey}`,
-      },
+      headers,
       body: JSON.stringify({
         model: 'gpt-5-mini',
         messages: [
@@ -423,14 +442,10 @@ export async function chatWithNutritionAI(
   try {
     if (config.provider === 'anthropic') {
       const messages = [...historyMessages, { role: 'user' as const, content: userMessage }];
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
+      const { url, headers } = anthropicRequest(config.auth);
+      const res = await fetch(url, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': config.apiKey,
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-direct-browser-access': 'true',
-        },
+        headers,
         body: JSON.stringify({
           model: 'claude-haiku-4-5-20251001',
           max_tokens: 1024,
@@ -452,12 +467,10 @@ export async function chatWithNutritionAI(
         ...historyMessages,
         { role: 'user' as const, content: userMessage },
       ];
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      const { url, headers } = openaiRequest(config.auth);
+      const res = await fetch(url, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.apiKey}`,
-        },
+        headers,
         body: JSON.stringify({
           model: 'gpt-5-mini',
           messages,

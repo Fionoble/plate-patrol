@@ -1,4 +1,11 @@
-# Provisions
+# Provisions — moved 📦
+
+> **This repo is archived.** Provisions now lives in the private
+> [`republic`](https://github.com/Fionoble/republic) monorepo
+> (`apps/provisions`), where it runs on the Republic Ledger — synced,
+> local-first, deployed on Cloudflare Pages. **The app is alive and well at
+> https://provisions.fio.dev**; existing data migrates onto the Ledger
+> automatically on first load. This repo remains as history.
 
 A meal and nutrition tracker built as a Progressive Web App. Log what you eat, hit your calorie and macro targets, and get AI help estimating nutrition — all from your phone, with your data kept on your device.
 
